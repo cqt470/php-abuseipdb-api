@@ -138,7 +138,7 @@
         {
             $queued = ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to example.com/.env. UA: curl/8.5.0'];
             $queued = Flusher::merge_reports($queued, ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to api.example.com/.git/config. UA: python-requests/2.31.0']);
-            $queued = Flusher::merge_reports($queued, ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to shop.example.com/.env. UA: Go-http-client/1.1']);
+            $queued = Flusher::merge_reports($queued, ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to shop.example.com/.aws/credentials. UA: Go-http-client/1.1']);
 
             $this->assertStringContainsString('paths: /.env, /.git/config + 1 more', $queued['comment']);
             $this->assertStringContainsString('UAs: curl/8.5.0 + 2 more', $queued['comment']);

@@ -114,7 +114,7 @@
             if($paths === [] && $uas === [] && $hosts === []) return "";
 
             $lines = ["violation detected."];
-            if($subdomains) $lines[] = self::subdomains_line(array_keys($hosts));
+            if($subdomains && $hosts !== []) $lines[] = self::subdomains_line(array_keys($hosts));
             if($paths !== []) $lines[] = self::list_line("paths", array_keys($paths), self::MAX_PATHS, self::MAX_PATH_CHARS, true);
             if($uas !== []) $lines[] = self::list_line("UAs", array_keys($uas), self::MAX_UAS, self::MAX_UA_CHARS, false);
 
