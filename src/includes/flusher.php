@@ -31,16 +31,46 @@
 
         /**
          * Merges a new report into the one already queued for the same IP:
-         * categories are joined, different comments are concatenated (AbuseIPDB allows 1024 characters),
-         * the timestamp of the first report is kept.
+         * categories are joined, Worker violation comments are summarized into
+         * one compact comment (AbuseIPDB allows 1024 characters), and the
+         * timestamp of the first report is kept. Comments that are not Worker
+         * violations keep the old concat-and-cut behavior.
          */
         public static function merge_reports(array $queued, array $new): array{
             $categories = array_values(array_unique(array_merge((array)($queued["categories"] ?? []), (array)($new["categories"] ?? []))));
 
             $comments = array_values(array_unique(array_filter([(string)($queued["comment"] ?? ""), (string)($new["comment"] ?? "")], "strlen")));
-            $comment = self::cut(implode("\n", $comments), self::MAX_COMMENT);
+            $violations = self::violations(array_merge(
+                is_array($queued["violations"] ?? null) ? $queued["violations"] : [],
+                ReportComment::parse_all($comments)
+            ));
 
-            return ["categories" => $categories, "comment" => $comment] + $queued;
+            $comment = $violations === []
+                ? self::cut(implode("\n", $comments), self::MAX_COMMENT)
+                : ReportComment::summarize($violations);
+
+            $merged = ["categories" => $categories, "comment" => $comment] + $queued;
+            if($violations !== []) $merged["violations"] = $violations;
+
+            return $merged;
+        }
+
+        /**
+         * Keeps one copy of each distinct violation, so repeated merges do not
+         * grow the queue and do not lose the observations already summarized.
+         *
+         * @param array $items
+         * @return array
+         */
+        private static function violations(array $items): array{
+            $unique = [];
+            foreach($items as $item){
+                if(!is_array($item)) continue;
+                $key = (string)($item["host"] ?? "")."\0".(string)($item["path"] ?? "")."\0".(string)($item["ua"] ?? "");
+                $unique[$key] = $item;
+            }
+
+            return array_values($unique);
         }
 
         /** AbuseIPDB limit for a report comment */

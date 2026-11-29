@@ -9,10 +9,11 @@ include files in this order:
 4. `security.php`
 5. `cache.php`
 6. `report_summary.php`
-7. `queue.php`
-8. `flusher.php`
-9. `endpoint.php`
-10. `webhook.php`
+7. `report_comment.php`
+8. `queue.php`
+9. `flusher.php`
+10. `endpoint.php`
+11. `webhook.php`
 
 Use it from an endpoint with:
 

@@ -25,6 +25,7 @@
     define('QUEUE_DIR', __DIR__ . '/tmp/queue/');
     define('DISCORD_MAX_PER_FLUSH', 5);
     define('REPORTS_MAX_PER_FLUSH', 50);
+    define('ENABLE_REPORT_SUBDOMAINS', false);
 
     define('CORS_ALLOW_ORIGIN', '*');
     define('CORS_ALLOW_HEADERS', 'Content-Type, Authorization');

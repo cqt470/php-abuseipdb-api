@@ -120,6 +120,31 @@
             $this->assertStringContainsString('`198.51.100.2` HTTP 422', $embed['description']);
         }
 
+        public function test_merge_reports_summarizes_worker_violations(): void
+        {
+            $merged = Flusher::merge_reports(
+                ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to example.com/.env. UA: curl/8.5.0', 'timestamp' => '2026-11-23T07:00:00Z'],
+                ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to api.example.com/.git/config. UA: python-requests/2.31.0', 'timestamp' => '2026-11-23T08:00:00Z']
+            );
+
+            $this->assertStringStartsWith("violation detected.\n", $merged['comment']);
+            $this->assertStringContainsString("paths: /.env, /.git/config\n", $merged['comment']);
+            $this->assertStringContainsString('UAs: curl/8.5.0 + 1 more', $merged['comment']);
+            $this->assertCount(2, $merged['violations']);
+            $this->assertSame('2026-11-23T07:00:00Z', $merged['timestamp']);
+        }
+
+        public function test_repeated_merges_keep_all_worker_observations(): void
+        {
+            $queued = ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to example.com/.env. UA: curl/8.5.0'];
+            $queued = Flusher::merge_reports($queued, ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to api.example.com/.git/config. UA: python-requests/2.31.0']);
+            $queued = Flusher::merge_reports($queued, ['ip' => '198.51.100.1', 'categories' => [21], 'comment' => 'Cloudflare Worker blocked a request to shop.example.com/.env. UA: Go-http-client/1.1']);
+
+            $this->assertStringContainsString('paths: /.env, /.git/config + 1 more', $queued['comment']);
+            $this->assertStringContainsString('UAs: curl/8.5.0 + 2 more', $queued['comment']);
+            $this->assertCount(3, $queued['violations']);
+        }
+
         public function test_chunk_respects_embed_count_and_message_size(): void
         {
             $small = fn() => ['embed' => ['title' => 't', 'description' => 'd'], 'items' => []];

@@ -86,6 +86,10 @@ define("DISCORD_MAX_PER_FLUSH", 5);
 // Maximum number of reports sent to AbuseIPDB by one flush (the free plan allows 1000 a day).
 define("REPORTS_MAX_PER_FLUSH", 50);
 
+// Show the "[domain], api, shop" line in summarized AbuseIPDB report comments.
+// Leave false to omit it. Requires the Worker to send the host (see docs/CF_WORKER.md).
+define("ENABLE_REPORT_SUBDOMAINS", false);
+
 /*
 |--------------------------------------------------------------------------
 | CORS

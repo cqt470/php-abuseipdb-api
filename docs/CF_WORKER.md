@@ -44,6 +44,9 @@ the subdomains you chose keeps every other service working as before.
 //   ABUSEIPDB_PROXY_URL    text    e.g. https://api.yoursite.com/api/abuseipdb.php
 //   ABUSEIPDB_PROXY_TOKEN  secret  the API_KEY_CUSTOM of your env.php
 //   BLOCK_MIN_SCORE        text    optional, 1-100: also blocks visitors whose AbuseIPDB score is at least this
+//
+// The host is part of the report comment: the proxy can then list the affected
+// subdomains when ENABLE_REPORT_SUBDOMAINS is on in env.php.
 
 // Files and folders that must never be served: the whole path segment must match
 const BLOCKED_NAMES = /(?:^|\/)(?:\.env(?:\.[^/]*)?|\.git|\.svn|\.hg|\.aws|\.ssh|\.htaccess|\.htpasswd|\.idea|\.vscode|\.ds_store|wp-config\.php|wp-admin|wp-includes|wp-content|composer\.(?:json|lock)|package(?:-lock)?\.json|yarn\.lock|auth\.json|ftpsync\.settings|sftp-config\.json)(?:\/|$)/i;
@@ -67,7 +70,7 @@ export default {
     if (BLOCKED_NAMES.test(url.pathname) || BLOCKED_EXTENSIONS.test(url.pathname)) {
       if (ip && !isMonitor) {
         // in the background: the 403 is not delayed by the report
-        ctx.waitUntil(report(env, ip, `Cloudflare Worker blocked a request to ${url.pathname}. UA: ${userAgent}`));
+        ctx.waitUntil(report(env, ip, `Cloudflare Worker blocked a request to ${url.host}${url.pathname}. UA: ${userAgent}`));
       }
       return deny();
     }
@@ -180,6 +183,28 @@ async function hasBadScore(env, ctx, request, ip) {
 
    If the Worker had an `ABUSEIPDB_API_KEY` secret from an older script, delete it: the AbuseIPDB key now lives only in `env.php`.
 8. Click on Deploy to apply the variables.
+
+## Summarized report comments
+
+With the queue on, the reports sent by this Worker for the same IP are merged
+into one AbuseIPDB report. Instead of concatenating every blocked request, the
+proxy builds a comment under 1024 characters:
+
+```text
+violation detected.
+subdomains: [domain], api, shop
+paths: /.gitlab-ci.yml, /.github/workfl<...>.yml + 2 more
+UAs: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 + 8 more
+---
+made by zerokelvin <3
+```
+
+`[domain]` stands for the main domain: `api` and `shop` are the subdomains that
+were hit. Set `ENABLE_REPORT_SUBDOMAINS` to `true` in `env.php` to include this
+line (it is off by default). Otherwise the line is omitted. Paths are
+deduplicated, cut to at most 24 characters while keeping their extension, and
+only two are shown; user agents are deduplicated and only one is shown. The
+remaining items are counted as `+ N more`.
 
 ## Test
 ```bash

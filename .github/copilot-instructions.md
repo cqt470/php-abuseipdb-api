@@ -21,9 +21,9 @@
 
 ```text
 src/api/abuseipdb.php
-src/includes/{cache,endpoint,enums,index,logger,security,webhook}.php
+src/includes/{cache,endpoint,enums,flusher,index,logger,queue,report_comment,report_summary,security,webhook}.php
 docs/src/api/abuseipdb.md
-docs/src/includes/{cache,endpoint,enums,index,logger,security,webhook}.md
+docs/src/includes/{cache,endpoint,enums,flusher,index,logger,queue,report_comment,report_summary,security,webhook}.md
 tests/Unit/
 ```
 
@@ -64,8 +64,9 @@ The constants currently defined by `example.env.php` are:
 `API_KEY_ABUSEIPDB`, `API_KEY_CUSTOM`, `ENVIRONMENT`, `ENABLE_CACHING`,
 `CACHE_TTL`, `CACHE_FILE`, `LOGS_DIR`, `ABUSEIPDB_BASE_URL`,
 `ENABLE_DISCORD_WEBHOOK`, `URL_DISCORD_WEBHOOK`, `WEBHOOK_USERNAME`,
-`CORS_ALLOW_ORIGIN`, `CORS_ALLOW_HEADERS`, `SALT_SHA256`, and
-`TRUSTED_PROXIES`.
+`CORS_ALLOW_ORIGIN`, `CORS_ALLOW_HEADERS`, `SALT_SHA256`, `TRUSTED_PROXIES`,
+`ENABLE_QUEUE`, `QUEUE_DIR`, `DISCORD_MAX_PER_FLUSH`,
+`REPORTS_MAX_PER_FLUSH`, and `ENABLE_REPORT_SUBDOMAINS`.
 
 When adding or changing a constant, update `example.env.php`, [`README.md`](../README.md),
 and the relevant documentation page. Never edit or commit local `env.php`.

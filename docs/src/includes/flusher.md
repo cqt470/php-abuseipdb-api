@@ -45,8 +45,13 @@ plan limits to 5 requests a day.
 | Any other 4xx | Discarded and logged |
 
 While queued, reports on the same IP are merged by `merge_reports()`:
-categories are joined, different comments concatenated (at most 1024
-characters), and the timestamp of the first report is kept.
+categories are joined and the timestamp of the first report is kept. Comments
+written by the Cloudflare Worker are parsed into distinct paths, user agents
+and hosts, then replaced by a compact summary of at most 1024 characters (see
+[Report comment](./report_comment.md)). The parsed observations are stored in
+the queued item as `violations`, so later merges keep them instead of re-reading
+the summarized text. Comments that are not Worker violations are still
+concatenated and cut at 1024 characters.
 
 ## Discord
 

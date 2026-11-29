@@ -149,6 +149,7 @@ All constants are defined in [`example.env.php`](./example.env.php).
 | `QUEUE_DIR` | `__DIR__."/queue/"` | Queue directory |
 | `DISCORD_MAX_PER_FLUSH` | `5` | Discord messages sent by one flush (10 embeds each) |
 | `REPORTS_MAX_PER_FLUSH` | `50` | Reports sent to AbuseIPDB by one flush |
+| `ENABLE_REPORT_SUBDOMAINS` | `false` | Adds the subdomains line to summarized report comments |
 
 Keep `ENVIRONMENT` different from `dev` in production and configure a
 specific CORS origin. The default `*` origin is intended only for development.
@@ -233,7 +234,10 @@ AbuseIPDB score (off by default).
 4. Check that `curl -i https://yoursite.com/.env` answers `403`.
 
 Turn on the [queue](#queue-and-cron): a scanner hits dozens of paths in
-seconds, and the queue merges them into one report per IP. The
+seconds, and the queue merges them into one report per IP as a compact comment
+under AbuseIPDB's 1024-character limit. The Worker sends the requested host, so
+the report can also list the affected subdomains when
+`ENABLE_REPORT_SUBDOMAINS` is on in `env.php`. The
 [full guide](./docs/CF_WORKER.md) covers the script, score-based blocking and
 troubleshooting.
 
@@ -296,6 +300,7 @@ trusted proxy list. Invalid or missing `REMOTE_ADDR` falls back to
 - [Logger](./docs/src/includes/logger.md)
 - [Queue](./docs/src/includes/queue.md)
 - [Reports summary](./docs/src/includes/report_summary.md)
+- [Report comment](./docs/src/includes/report_comment.md)
 - [Security helpers](./docs/src/includes/security.md)
 - [Discord webhook](./docs/src/includes/webhook.md)
 

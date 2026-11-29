@@ -96,8 +96,11 @@ Duplicate categories are removed and the array is joined with commas and sent to
 With `ENABLE_QUEUE` on, the report is validated as above, then queued instead
 of being sent: the answer is `202` with the message `queued` and
 `parameters.ip` (the normalized IP). A report on an IP that is already queued
-is merged into it: categories are joined and different comments concatenated
-(up to 1024 characters). The cron script `src/cron/flush.php` sends the queue.
+is merged into it: categories are joined and the comment is rebuilt. Comments
+from the [Cloudflare Worker](../../CF_WORKER.md) become a compact summary of
+the affected paths, user agents and (optionally) subdomains, under 1024
+characters; other comments are still concatenated. The cron script
+`src/cron/flush.php` sends the queue.
 
 ```bash
 curl -X POST http://localhost:8000/api/abuseipdb.php \
