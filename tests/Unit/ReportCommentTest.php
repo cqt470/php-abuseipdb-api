@@ -42,6 +42,7 @@ UAs: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like G
 ---
 made by zerokelvin <3
 TXT;
+            $expected = str_replace("\r\n", "\n", $expected);
 
             $this->assertSame($expected, $summary);
             $this->assertLessThanOrEqual(ReportComment::MAX_COMMENT, mb_strlen($summary));
@@ -58,6 +59,7 @@ UAs: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like G
 ---
 made by zerokelvin <3
 TXT;
+            $expected = str_replace("\r\n", "\n", $expected);
 
             $this->assertSame($expected, $summary);
         }
@@ -77,6 +79,7 @@ UAs: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like G
 ---
 made by zerokelvin <3
 TXT;
+            $expected = str_replace("\r\n", "\n", $expected);
 
             $this->assertSame($expected, ReportComment::summarize($comments, true));
         }
