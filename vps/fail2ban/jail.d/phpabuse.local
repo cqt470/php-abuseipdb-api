@@ -1,0 +1,25 @@
+[DEFAULT]
+# Add your admin/monitoring IPs here, separated by spaces, or you may lock
+# yourself out. Examples: 203.0.113.10 2001:db8::10
+ignoreip = 127.0.0.1/8 ::1
+# Repeat offenders stay banned longer.
+bantime.increment = true
+bantime.factor = 2
+bantime.maxtime = 1w
+
+[sshd]
+enabled = true
+backend = systemd
+action = nftables-allports[name=phpabuse-sshd]
+         abuseipdb-agent[category=18]
+
+[phpabuse-portscan]
+enabled = true
+backend = systemd
+filter = phpabuse-portscan
+journalmatch = _TRANSPORT=kernel
+findtime = 60
+maxretry = 15
+bantime = 1h
+action = nftables-allports[name=phpabuse-portscan]
+         abuseipdb-agent[category=14]
