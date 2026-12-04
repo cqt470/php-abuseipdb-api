@@ -1,0 +1,38 @@
+#!/usr/sbin/nft -f
+# Managed by php-abuseipdb-api vps/setup.sh
+#
+# Default-deny input chain for a directly exposed VPS.
+# setup.sh fills in the TCP ports you allow.
+#
+# Loaded by phpabuse-firewall.service. It does not flush other tables, so
+# Docker, fail2ban and any existing firewall keep working.
+
+table inet phpabuse {
+    chain input {
+        type filter hook input priority -150; policy accept;
+
+        ct state established,related accept
+        iif lo accept
+
+        # ICMP echo + IPv6 neighbour discovery (without ND IPv6 breaks).
+        icmp type echo-request accept
+        icmpv6 type {
+            destination-unreachable,
+            packet-too-big,
+            time-exceeded,
+            parameter-problem,
+            nd-router-advert,
+            nd-neighbor-solicit,
+            nd-neighbor-advert,
+            echo-request
+        } accept
+
+        # Ports that must stay reachable from the internet.
+        tcp dport { __ALLOW_TCP__ } accept
+
+        # Everything else is a scan or an attack. Log it with a stable prefix
+        # (fail2ban reads it) at a bounded rate, then drop it.
+        limit rate 20/second burst 40 packets log prefix "PHPABUSE_DROP: " level warn
+        drop
+    }
+}
