@@ -1,6 +1,6 @@
 # Deployment guide
 
-This guide describes a production deployment of the 1.0.0 stable release on
+This guide describes a production deployment of the 1.3 stable release on
 Debian 13 (Trixie), with Apache and PHP-FPM behind a Cloudflare Tunnel.
 Cloudflare terminates public TLS and `cloudflared` forwards traffic to Apache
 over loopback. The server does not need a public HTTP or HTTPS listener.
@@ -111,7 +111,7 @@ sudo git clone https://github.com/cqt470/php-abuseipdb-api.git php-abuseipdb
 cd /var/www/php-abuseipdb
 
 # Select the stable release tag.
-sudo git checkout v1.0.0-stable
+sudo git checkout v1.3-stable
 
 # Copy the configuration template; edit the resulting file before use.
 sudo cp example.env.php env.php
@@ -382,7 +382,7 @@ cd /var/www/php-abuseipdb
 sudo git fetch --tags
 
 # Select the new stable release.
-sudo git checkout v1.0.1-stable
+sudo git checkout v1.3-stable
 
 # Validate Apache configuration before applying the upgrade.
 sudo apache2ctl configtest
@@ -391,17 +391,18 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
 
-Upgrading to 1.2 changes the `check` answer: `reportsSummary` replaces the raw
-`reports` list (see the [API reference](./src/api/abuseipdb.md#check)). The
-cache does not need to be emptied, old entries are summarized when read. The
-new constants `ENABLE_QUEUE`, `QUEUE_DIR`, `DISCORD_MAX_PER_FLUSH` and
-`REPORTS_MAX_PER_FLUSH` are optional: without them the queue stays off.
+Upgrading to 1.3 does not change the required `env.php` constants. It bundles
+the v1.2.2 Cloudflare Worker guide and the v1.2.3 compact Worker report
+summary. The changes introduced in 1.2 still apply: `reportsSummary` replaces
+the raw `reports` list (see the
+[API reference](./src/api/abuseipdb.md#check)), the cache does not need to be
+emptied, and the queue constants remain optional.
 
 Rollback to the last verified stable tag and reload Apache:
 
 ```bash
 # Select the last verified stable release.
-sudo git checkout v1.0.0-stable
+sudo git checkout v1.2.3
 
 # Validate and apply the rollback configuration.
 sudo apache2ctl configtest

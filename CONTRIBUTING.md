@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for contributing to `php-abuseipdb-api` 1.0.0 stable. Focused,
+Thank you for contributing to `php-abuseipdb-api` 1.3 stable. Focused,
 high-quality pull requests are particularly valuable.
 
 ## Pull request workflow

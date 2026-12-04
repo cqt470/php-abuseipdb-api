@@ -6,7 +6,7 @@
 
 ## Project facts
 
-- Self-hosted PHP proxy for AbuseIPDB; 1.0.0 stable release.
+- Self-hosted PHP proxy for AbuseIPDB; 1.3 stable release.
 - PHP 8.1+; no Composer dependencies, framework, database, Redis, cURL, or
   Guzzle.
 - Namespaces are `Zexa\Includes` and `Zexa\Endpoints`.

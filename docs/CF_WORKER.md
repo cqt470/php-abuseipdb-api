@@ -1,5 +1,5 @@
 # how to install a Cloudflare Worker that connects to php-abuseipdb-api
-Last version officially supported: v1.2.3 (newer versions may work)
+Last version officially supported: v1.3-stable (newer versions may work)
 
 The Worker sits in front of a website (e.g. Vaultwarden). It answers `403` to
 requests for sensitive paths (`.env`, `.git`, `wp-admin`, backups, ...) and
